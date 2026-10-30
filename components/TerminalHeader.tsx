@@ -13,7 +13,9 @@ import {
   Mail,
   Calendar as CalendarIcon,
   MapPin,
-  HardDrive
+  HardDrive,
+  Radio,
+  Mic
 } from 'lucide-react';
 import { SystemStatus } from '../types';
 
@@ -28,6 +30,7 @@ interface TerminalHeaderProps {
   onCalendarClick?: () => void;
   onMapsClick?: () => void;
   onDriveClick?: () => void;
+  onVoiceCommandsClick?: () => void;
   onPremiumClick?: () => void;
   isDesktopMode?: boolean;
   status: SystemStatus;
@@ -46,6 +49,7 @@ const TerminalHeader: React.FC<TerminalHeaderProps> = ({
   onCalendarClick,
   onMapsClick,
   onDriveClick,
+  onVoiceCommandsClick,
   onPremiumClick,
   isDesktopMode, 
   status, 
@@ -281,6 +285,32 @@ const TerminalHeader: React.FC<TerminalHeaderProps> = ({
                   </div>
                   <p className="text-[9px] text-gray-300 leading-relaxed text-right font-light">
                     {language === 'en' ? 'Manage cloud storage, documents, and backup Nexus archives.' : 'مدیریت فایل‌های ابری، اسناد و ذخیره حافظه نکسوس.'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Voice Command Cheat Sheet Button */}
+            <div className="relative group/voice-cmds">
+              <button 
+                onClick={onVoiceCommandsClick}
+                className="p-2.5 md:p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 hover:text-white hover:bg-cyan-500/20 hover:border-cyan-400/50 transition-all active:scale-95 shadow-[0_0_15px_rgba(6,182,212,0.15)] group"
+                title="Voice Commands Protocol (V)"
+              >
+                <Mic size={20} className="md:w-[24px] md:h-[24px] group-hover:scale-110 group-hover:text-cyan-300 transition-all duration-300" strokeWidth={1.5} />
+              </button>
+              
+              {/* Tooltip */}
+              <div className="absolute top-full right-0 mt-3 hidden group-hover/voice-cmds:flex flex-col items-end z-50 pointer-events-none">
+                <div className="bg-black/95 backdrop-blur-md border border-cyan-500/30 rounded-xl p-3 shadow-[0_0_20px_rgba(6,182,212,0.3)] w-52 animate-in slide-in-from-top-2 fade-in duration-200">
+                  <div className="flex items-center gap-2 mb-1.5 opacity-90">
+                    <Mic size={13} className="text-cyan-400" />
+                    <span className="text-[10px] font-bold text-cyan-400 uppercase tracking-widest">
+                      {language === 'en' ? 'Voice Protocol (V)' : 'راهنمای صوتی (V)'}
+                    </span>
+                  </div>
+                  <p className="text-[9px] text-gray-300 leading-relaxed text-right font-light">
+                    {language === 'en' ? 'Voice actions cheat sheet: Add tasks, generate images, or control Gmail, Drive & Calendar.' : 'چیت‌شیت فرمان‌های صوتی: افزودن هدف، تولید تصویر و کنترل صوتی ابزارها.'}
                   </p>
                 </div>
               </div>

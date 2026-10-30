@@ -36,6 +36,7 @@ import GmailDrawer from './components/GmailDrawer';
 import CalendarDrawer from './components/CalendarDrawer';
 import GoogleMapsDrawer from './components/GoogleMapsDrawer';
 import DriveDrawer from './components/DriveDrawer';
+import VoiceCommandModal, { VoiceCommandItem } from './components/VoiceCommandModal';
 import { SystemStatus, GenerationMode, AiResponse, Emotion, Attachment, UserProfile, ImageOptions, AudioOptions, Theme, Task, Profile, Priority } from './types';
 import { generateResponse, getInspirationPrompts } from './services/geminiService';
 import { audioManager } from './utils/audioManager';
@@ -272,6 +273,7 @@ const App: React.FC = () => {
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isMapsOpen, setIsMapsOpen] = useState(false);
   const [isDriveOpen, setIsDriveOpen] = useState(false);
+  const [isVoiceCheatSheetOpen, setIsVoiceCheatSheetOpen] = useState(false);
   const [isDesktopMode, setIsDesktopMode] = useState(false);
   const [isPremium, setIsPremium] = useState<boolean>(() => localStorage.getItem('nexus_is_premium') === 'true');
   const [isPremiumModalOpen, setIsPremiumModalOpen] = useState(false);
@@ -372,12 +374,89 @@ const App: React.FC = () => {
     recognition.onend = () => setIsListening(false);
     recognition.onerror = () => setIsListening(false);
     recognition.onresult = (event: any) => {
-      const transcript = event.results[0][0].transcript;
+      const transcript = (event.results[0][0].transcript || '').trim();
+      if (!transcript) return;
+
+      const lower = transcript.toLowerCase();
+      // Voice action auto-triggers
+      if (lower.includes('open gmail') || lower.includes('show emails') || lower.includes('ایمیل') || lower.includes('جیمیل')) {
+        setIsGmailOpen(true);
+        return;
+      }
+      if (lower.includes('open calendar') || lower.includes('show schedule') || lower.includes('تقویم')) {
+        setIsCalendarOpen(true);
+        return;
+      }
+      if (lower.includes('open drive') || lower.includes('google drive') || lower.includes('درایو')) {
+        setIsDriveOpen(true);
+        return;
+      }
+      if (lower.includes('open maps') || lower.includes('open map') || lower.includes('نقشه')) {
+        setIsMapsOpen(true);
+        return;
+      }
+      if (lower.includes('open tasks') || lower.includes('show tasks') || lower.includes('تسک') || lower.includes('اهداف')) {
+        setIsTaskOpen(true);
+        return;
+      }
+      if (lower.includes('voice command') || lower.includes('cheat sheet') || lower.includes('راهنمای صوتی') || lower.includes('فرمان صوتی')) {
+        setIsVoiceCheatSheetOpen(true);
+        return;
+      }
+      if (lower.includes('live voice') || lower.includes('start live') || lower.includes('مکالمه صوتی') || lower.includes('آینه زنده')) {
+        setShowLive(true);
+        return;
+      }
+
       setInputValue(prev => prev + (prev ? " " : "") + transcript);
     };
 
     recognitionRef.current = recognition;
     recognition.start();
+  };
+
+  const handleExecuteVoiceCommand = (command: VoiceCommandItem) => {
+    switch (command.actionType) {
+      case 'open_gmail':
+        setIsGmailOpen(true);
+        break;
+      case 'open_calendar':
+        setIsCalendarOpen(true);
+        break;
+      case 'open_drive':
+        setIsDriveOpen(true);
+        break;
+      case 'open_maps':
+        setIsMapsOpen(true);
+        break;
+      case 'open_tasks':
+        setIsTaskOpen(true);
+        break;
+      case 'open_history':
+        setIsDrawerOpen(true);
+        break;
+      case 'open_live':
+        setShowLive(true);
+        break;
+      case 'create_image':
+        setMode(GenerationMode.IMAGE);
+        setInputValue(userProfile.languagePreference === 'fa' ? 'یک تصویر سایبرپانک از دروازه نکسوس در فضا' : 'A futuristic cybernetic portal in deep space');
+        if (textareaRef.current) textareaRef.current.focus();
+        break;
+      case 'create_audio':
+        setMode(GenerationMode.AUDIO);
+        setInputValue(userProfile.languagePreference === 'fa' ? 'موسیقی امبینت سایبرپانک آرام' : 'Chill synthwave cyberpunk ambient music');
+        if (textareaRef.current) textareaRef.current.focus();
+        break;
+      case 'add_task':
+        setIsTaskOpen(true);
+        break;
+      case 'text_prompt':
+        const phrase = userProfile.languagePreference === 'fa' ? command.exampleFa.replace(/"/g, '') : command.exampleEn.replace(/"/g, '');
+        setInputValue(phrase);
+        send(undefined, phrase);
+        break;
+    }
   };
 
   useEffect(() => {
@@ -516,6 +595,18 @@ const App: React.FC = () => {
         setIsCalendarOpen(false);
         setIsMapsOpen(false);
         setIsGmailOpen(false);
+        setIsVoiceCheatSheetOpen(false);
+      } else if (key === 'v') {
+        e.preventDefault();
+        setIsVoiceCheatSheetOpen(prev => !prev);
+        setIsProfileOpen(false);
+        setIsDrawerOpen(false);
+        setIsTaskOpen(false);
+        setIsKnowledgeMapOpen(false);
+        setIsCalendarOpen(false);
+        setIsMapsOpen(false);
+        setIsGmailOpen(false);
+        setIsDriveOpen(false);
       } else if (key === 'escape') {
         setIsProfileOpen(false);
         setIsDrawerOpen(false);
@@ -526,6 +617,7 @@ const App: React.FC = () => {
         setIsCalendarOpen(false);
         setIsMapsOpen(false);
         setIsDriveOpen(false);
+        setIsVoiceCheatSheetOpen(false);
       }
     };
 

@@ -12,6 +12,7 @@ interface LiveVoiceAssistantProps {
   onAddTask: (text: string, priority: any, description?: string, dueDate?: string) => void;
   onCompleteTask: (id: string) => void;
   onDeleteTask: (id: string) => void;
+  onOpenVoiceCommands?: () => void;
 }
 
 const translations = {
@@ -686,12 +687,26 @@ export const LiveVoiceAssistant: React.FC<LiveVoiceAssistantProps> = ({ isActive
           </div>
         </div>
 
-        <button 
-          onClick={handleClose}
-          className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
-        >
-          <X size={18} />
-        </button>
+        <div className="flex items-center gap-2">
+          {onOpenVoiceCommands && (
+            <button
+              onClick={onOpenVoiceCommands}
+              className="px-3 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 hover:text-white hover:bg-cyan-500/20 text-xs flex items-center gap-1.5 transition-all shadow-[0_0_10px_rgba(6,182,212,0.15)]"
+              title="Voice Commands Protocol"
+            >
+              <Mic size={13} />
+              <span className="hidden sm:inline font-mono text-[11px]">
+                {userProfile?.languagePreference === 'fa' ? 'فرمان‌های صوتی' : 'Commands'}
+              </span>
+            </button>
+          )}
+          <button 
+            onClick={handleClose}
+            className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+          >
+            <X size={18} />
+          </button>
+        </div>
       </div>
 
       {/* Main Core Area */}
