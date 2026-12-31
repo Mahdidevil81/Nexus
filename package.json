@@ -5,8 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "start": "vite"
-  
+    "start": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "tsc --noEmit"
